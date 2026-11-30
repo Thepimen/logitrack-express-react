@@ -47,7 +47,7 @@ const STATUS_READABLE: Record<string, string> = {
 };
 
 export const LandingPage: React.FC<LandingPageProps> = ({ warehouseState }) => {
-  const { packages, metrics } = warehouseState;
+  const { packages, metrics, isLoading } = warehouseState;
   const [wordIndex, setWordIndex] = useState<number>(0);
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [replayKey, setReplayKey] = useState<number>(0);
@@ -285,20 +285,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({ warehouseState }) => {
             <div className="lt-sheet-section-heading">Últimos envíos registrados en línea</div>
 
             <div className="lt-sheet-live-rows">
-              {previewPackages.map((pkg) => (
-                <div key={pkg.id} className="lt-sheet-pkg-row">
-                  <div className="lt-sheet-pkg-main">
-                    <strong className="lt-tabular-nums">{pkg.trackingCode}</strong>
-                    <span>{pkg.destinationHub}</span>
+              {previewPackages.length > 0 ? (
+                previewPackages.map((pkg) => (
+                  <div key={pkg.id} className="lt-sheet-pkg-row">
+                    <div className="lt-sheet-pkg-main">
+                      <strong className="lt-tabular-nums">{pkg.trackingCode}</strong>
+                      <span>{pkg.destinationHub}</span>
+                    </div>
+                    <div className="lt-sheet-pkg-meta lt-tabular-nums">
+                      <span>{pkg.weightKg.toFixed(2)} kg</span>
+                      <span className={`lt-sheet-pill lt-sheet-pill-${pkg.status.toLowerCase()}`}>
+                        {STATUS_READABLE[pkg.status] ?? pkg.status}
+                      </span>
+                    </div>
                   </div>
-                  <div className="lt-sheet-pkg-meta lt-tabular-nums">
-                    <span>{pkg.weightKg.toFixed(2)} kg</span>
-                    <span className={`lt-sheet-pill lt-sheet-pill-${pkg.status.toLowerCase()}`}>
-                      {STATUS_READABLE[pkg.status] ?? pkg.status}
-                    </span>
+                ))
+              ) : isLoading ? (
+                <>
+                  <div className="lt-sheet-pkg-row lt-loading-skel-row" style={{ height: 58 }} aria-hidden="true" />
+                  <div className="lt-sheet-pkg-row lt-loading-skel-row" style={{ height: 58 }} aria-hidden="true" />
+                  <div className="lt-sheet-pkg-row lt-loading-skel-row" style={{ height: 58 }} aria-hidden="true" />
+                </>
+              ) : (
+                <div className="lt-sheet-pkg-row">
+                  <div className="lt-sheet-pkg-main">
+                    <strong>Sin envíos en base de datos</strong>
+                    <span>Registra un nuevo envío desde el panel operativo</span>
                   </div>
                 </div>
-              ))}
+              )}
             </div>
           </motion.div>
         </section>

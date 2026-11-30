@@ -13,7 +13,7 @@
 [![Release v4.1.0](https://img.shields.io/badge/Release-v4.1.0-1D4ED8?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Thepimen/logitrack-express-react/releases)
 [![WCAG 2.1 AAA](https://img.shields.io/badge/Lighthouse_Accessibility-100%2F100-059669?style=for-the-badge&logo=lighthouse&logoColor=white)](#auditoria-chrome-lighthouse-7-rutas-en-produccion)
 
-**Enlace directo a producción:** [https://logitrack-express-react.vercel.app](https://logitrack-express-react.vercel.app)
+**Enlace directo a producción:** [https://logitrack-express-react.vercel.app](https://logitrack-express-react.vercel.app) · **Memoria Técnica PDF (índice interactivo):** [DI_P1_LazaroLuis.pdf](./docs/DI_P1_LazaroLuis.pdf)
 
 </div>
 

@@ -22,6 +22,7 @@ aws/.localstack-state.json
 # Entregables, capturas y archivos comprimidos
 *.zip
 *.pdf
+!docs/DI_P1_LazaroLuis.pdf
 capturas/
 entregable*/
 deliverables/

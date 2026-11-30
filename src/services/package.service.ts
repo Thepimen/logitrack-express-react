@@ -5,108 +5,12 @@ import {
   generateUuidV4,
   isValidTrackingCode,
   isValidUuidV4,
-  PackagePriority,
   PackageStatus,
   PriorityFilter,
   StatusFilter,
   WarehousePackage,
   WarehousePackageRow
 } from '../models/package.model';
-
-/**
- * Estado inicial inmutable de referencia (Tarea 1.3 — Array Inmutable ReadonlyArray<WarehousePackage>)
- * Sincronizado con la semilla oficial de PostgreSQL en Supabase (`public.warehouse_packages`).
- */
-export const INITIAL_WAREHOUSE_PACKAGES: ReadonlyArray<WarehousePackage> = Object.freeze([
-  Object.freeze({
-    id: 'a1f4e8c2-7b3d-4e9a-9c1b-2d8f6a4e5b10',
-    trackingCode: 'LTK-4821-ES',
-    destinationHub: 'MAD-Cargo Terminal T4',
-    weightKg: 18.45,
-    priority: 'CRITICAL' as PackagePriority,
-    status: 'IN_TRANSIT' as PackageStatus,
-    timestamp: new Date('2026-11-20T08:15:00.000Z'),
-    aisleBay: 'CONVEYOR-C1 · S04',
-    inspectorNotes: 'Carga farmacéutica termolábil - Requiere verificación prioritaria de precinto'
-  }),
-  Object.freeze({
-    id: 'b2e7d9a1-5c4f-4a8b-8d2e-3f9a7b5c6d21',
-    trackingCode: 'LTK-9034-ES',
-    destinationHub: 'BCN-ZAL Prat Logistics',
-    weightKg: 6.8,
-    priority: 'STANDARD' as PackagePriority,
-    status: 'INSPECTED' as PackageStatus,
-    timestamp: new Date('2026-11-20T07:45:00.000Z'),
-    aisleBay: 'CONVEYOR-A2 · S01',
-    inspectorNotes: 'Inspección óptica superada sin anomalías estructurales'
-  }),
-  Object.freeze({
-    id: 'c3d6c0b4-3e5a-4b7c-9e3f-4a0b8c6d7e32',
-    trackingCode: 'LTK-1150-ES',
-    destinationHub: 'VLC-Puerto Hub Este',
-    weightKg: 32.1,
-    priority: 'CRITICAL' as PackagePriority,
-    status: 'IN_TRANSIT' as PackageStatus,
-    timestamp: new Date('2026-11-20T08:40:00.000Z'),
-    aisleBay: 'CONVEYOR-C1 · S08',
-    inspectorNotes: 'Componentes electrónicos de alta densidad - Revisión de sensor de impacto'
-  }),
-  Object.freeze({
-    id: 'd4c5b1a3-1f6b-4c6d-8f4a-5b1c9d7e8f43',
-    trackingCode: 'LTK-7742-ES',
-    destinationHub: 'SVQ-Aerópolis Sur',
-    weightKg: 11.2,
-    priority: 'STANDARD' as PackagePriority,
-    status: 'IN_TRANSIT' as PackageStatus,
-    timestamp: new Date('2026-11-20T08:05:00.000Z'),
-    aisleBay: 'CONVEYOR-B3 · S02',
-    inspectorNotes: 'Embalaje estándar paletizado en tránsito por cinta secundaria'
-  }),
-  Object.freeze({
-    id: 'e5b4a2f6-9a7c-4d5e-9a5b-6c2d0e8f9a54',
-    trackingCode: 'LTK-3390-ES',
-    destinationHub: 'BIO-Abando Industrial',
-    weightKg: 24.9,
-    priority: 'LOW' as PackagePriority,
-    status: 'REJECTED' as PackageStatus,
-    timestamp: new Date('2026-11-20T06:50:00.000Z'),
-    aisleBay: 'QUARANTINE-Q1 · R02',
-    inspectorNotes: 'Etiqueta RFID deteriorada y discrepancia de tara (+2.4 kg)'
-  }),
-  Object.freeze({
-    id: 'f6a3f3e5-7b8d-4e4f-8b6c-7d3e1f9a0b65',
-    trackingCode: 'LTK-6208-ES',
-    destinationHub: 'ZAZ-Plaza Plataforma',
-    weightKg: 4.35,
-    priority: 'STANDARD' as PackagePriority,
-    status: 'INSPECTED' as PackageStatus,
-    timestamp: new Date('2026-11-20T07:20:00.000Z'),
-    aisleBay: 'CONVEYOR-A2 · S05',
-    inspectorNotes: 'Verificación láser completada y clasificado para salida nacional'
-  }),
-  Object.freeze({
-    id: '0792e4d8-5c9e-4f3a-9c7d-8e4f2a0b1c76',
-    trackingCode: 'LTK-8519-ES',
-    destinationHub: 'MAD-Coslada Hub Central',
-    weightKg: 41.6,
-    priority: 'CRITICAL' as PackagePriority,
-    status: 'IN_TRANSIT' as PackageStatus,
-    timestamp: new Date('2026-11-20T08:51:00.000Z'),
-    aisleBay: 'CONVEYOR-C1 · S09',
-    inspectorNotes: 'Maquinaria de precisión urgente - Prioridad de embarque inmediato'
-  }),
-  Object.freeze({
-    id: '1881d5c7-3d0f-4a2b-8d8e-9f5a3b1c2d87',
-    trackingCode: 'LTK-2047-ES',
-    destinationHub: 'AGP-Parque Tecnológico',
-    weightKg: 2.75,
-    priority: 'LOW' as PackagePriority,
-    status: 'IN_TRANSIT' as PackageStatus,
-    timestamp: new Date('2026-11-20T05:55:00.000Z'),
-    aisleBay: 'CONVEYOR-B3 · S07',
-    inspectorNotes: 'Paquetería ligera consolidada pendiente de escaneo final'
-  })
-]);
 
 /**
  * Transformador puro e inmutable de fila PostgreSQL (snake_case) a entidad de dominio TypeScript (camelCase)
@@ -120,7 +24,7 @@ export function mapRowToWarehousePackage(row: WarehousePackageRow): WarehousePac
     priority: row.priority,
     status: row.status,
     timestamp: new Date(row.timestamp),
-    aisleBay: row.aisle_bay ?? 'CONVEYOR-C1 · S01',
+    aisleBay: row.aisle_bay ?? 'CONVEYOR-C1 / S01',
     inspectorNotes: row.inspector_notes ?? ''
   });
 }
@@ -129,16 +33,18 @@ type PackageListener = (packages: ReadonlyArray<WarehousePackage>) => void;
 
 /**
  * Servicio de Dominio Logístico: PackageService (Tarea 1, Tarea 2, Tarea 3, Tarea 5 y RA 5)
- * Gestiona el estado reactivo mediante snapshots inmutables (ReadonlyArray<WarehousePackage>)
- * sincronizados en tiempo real con PostgreSQL en Supabase (`public.warehouse_packages`).
- * Propaga todos los errores reales hacia la capa de presentación (prohibido devolver [] silencioso).
+ * - Consume 100% los datos directamente desde PostgreSQL en Supabase (`public.warehouse_packages`),
+ *   iniciando con un snapshot inmutable vacío (`Object.freeze([])`) sin ningún array estático mockeado.
+ * - Mantiene inmutabilidad estricta (`ReadonlyArray<WarehousePackage>`) en cada mutación CRUD
+ *   y replica los cambios hacia el AWS Emulator (DynamoDB + SQS).
+ * - Propaga todos los errores hacia la capa de presentación (sin ocultar fallos).
  */
 export class PackageService {
-  private packagesSnapshot: ReadonlyArray<WarehousePackage> = INITIAL_WAREHOUSE_PACKAGES;
+  private packagesSnapshot: ReadonlyArray<WarehousePackage> = Object.freeze([]);
   private readonly listeners = new Set<PackageListener>();
 
   /**
-   * Devuelve el snapshot inmutable actual en memoria
+   * Devuelve el snapshot inmutable actual sincronizado desde base de datos
    */
   public getSnapshot(): ReadonlyArray<WarehousePackage> {
     return this.packagesSnapshot;
@@ -162,7 +68,7 @@ export class PackageService {
   }
 
   /**
-   * Operación SELECT real contra Supabase PostgreSQL (`public.warehouse_packages`)
+   * Operación SELECT contra Supabase PostgreSQL (`public.warehouse_packages`)
    */
   public async fetchAllPackages(): Promise<ReadonlyArray<WarehousePackage>> {
     const { data, error } = await supabase
@@ -231,7 +137,7 @@ export class PackageService {
   }
 
   /**
-   * Operación INSERT real en Supabase PostgreSQL generando UUID v4 criptográfico en cliente/servidor
+   * Operación INSERT en Supabase PostgreSQL generando UUID v4 criptográfico en cliente/servidor
    */
   public async createPackage(input: CreatePackageInput): Promise<WarehousePackage> {
     const normalizedTracking = input.trackingCode.trim().toUpperCase();
@@ -259,7 +165,7 @@ export class PackageService {
       priority: input.priority,
       status: input.status ?? ('IN_TRANSIT' as PackageStatus),
       timestamp: new Date().toISOString(),
-      aisle_bay: input.aisleBay?.trim() || 'CONVEYOR-C1 · S01',
+      aisle_bay: input.aisleBay?.trim() || 'CONVEYOR-C1 / S01',
       inspector_notes:
         input.inspectorNotes?.trim() || 'Recepción registrada en cinta transportadora principal'
     };
@@ -287,7 +193,7 @@ export class PackageService {
   }
 
   /**
-   * Operación DELETE real en Supabase PostgreSQL por UUID v4
+   * Operación DELETE en Supabase PostgreSQL por UUID v4
    */
   public async deletePackage(id: string): Promise<void> {
     if (!isValidUuidV4(id)) {
@@ -318,7 +224,7 @@ export class PackageService {
   }
 
   /**
-   * Filtrado declarativo puro e inmutable en memoria (Tarea 2 y Tarea 5)
+   * Filtrado declarativo puro e inmutable en memoria sobre los registros cargados de PostgreSQL (Tarea 2 y Tarea 5)
    */
   public filterPackages(
     source: ReadonlyArray<WarehousePackage>,
